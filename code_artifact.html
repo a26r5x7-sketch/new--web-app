@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中央大学 | CHUO UNIVERSITY — 行動する知性。</title>
+    <!-- Google Fonts: Noto Sans JP & Noto Serif JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        chuo: {
+                            navy: '#0B1F3A',
+                            navyLight: '#16325B',
+                            navyDark: '#061224',
+                            crimson: '#A6192E',
+                            crimsonHover: '#8A1224',
+                            gold: '#C5A059',
+                            bgLight: '#F8F9FA',
+                            border: '#E2E8F0'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans JP"', 'sans-serif'],
+                        serif: ['"Noto Serif JP"', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* カスタムアニメーションとスタイル */
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            color: #1E293B;
+            background-color: #FFFFFF;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-serif-jp {
+            font-family: 'Noto Serif JP', serif;
+        }
+
+        /* スクロールフェードインアニメーション */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
+        }
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ヒーロー背景の幾何学パターン */
+        .hero-pattern {
+            background-color: #0B1F3A;
+            background-image: 
+                radial-gradient(circle at 85% 20%, rgba(166, 25, 46, 0.28) 0%, transparent 45%),
+                radial-gradient(circle at 15% 80%, rgba(22, 50, 91, 0.85) 0%, transparent 50%),
+                linear-gradient(135deg, #061224 0%, #0B1F3A 55%, #16325B 100%);
+        }
+
+        /* カードホバー時のマイクロインタラクション */
+        .faculty-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .faculty-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(11, 31, 58, 0.12);
+            border-color: #A6192E;
+        }
+
+        /* モーダルのアニメーション */
+        .modal-backdrop {
+            transition: opacity 0.25s ease;
+        }
+        .modal-content {
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+        }
+
+        /* スクロールバーのカスタマイズ（タブ横スクロール用） */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-chuo-crimson selection:text-white">
+
+    <!-- ==========================================
+         1. ヘッダー（固定ナビゲーション）
+    =========================================== -->
+    <header id="main-header" class="fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- ロゴ -->
+                <a href="#" class="flex items-center gap-3 group focus:outline-none">
+                    <!-- シンプルなSVGエンブレム（白門・Cをモチーフにした盾型） -->
+                    <div class="w-10 h-10 rounded-lg bg-chuo-navy flex items-center justify-center shadow-sm group-hover:bg-chuo-crimson transition-colors duration-300">
+                        <svg class="w-6 h-6 text-white" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M16 3L5 7.5V15.5C5 22.3 9.7 28.4 16 30C22.3 28.4 27 22.3 27 15.5V7.5L16 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M19.5 12.2C18.6 11.2 17.4 10.6 16 10.6C13.2 10.6 11 12.8 11 15.6C11 18.4 13.2 20.6 16 20.6C17.4 20.6 18.6 20 19.5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-serif-jp font-bold text-lg sm:text-xl tracking-wider text-chuo-navy leading-tight">中央大学</span>
+                        <span class="text-[10px] sm:text-xs font-medium tracking-[0.2em] text-slate-500 uppercase">CHUO UNIVERSITY</span>
+                    </div>
+                </a>
+
+                <!-- PC用ナビゲーション -->
+                <nav class="hidden md:flex items-center space-x-8" aria-label="メインナビゲーション">
+                    <a href="#spirit" class="text-sm font-medium text-slate-700 hover:text-chuo-crimson transition-colors py-2 relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-chuo-crimson hover:after:w-full after:transition-all">建学の精神</a>
+                    <a href="#faculties" class="text-sm font-medium text-slate-700 hover:text-chuo-crimson transition-colors py-2 relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-chuo-crimson hover:after:w-full after:transition-all">学部紹介</a>
+                    <a href="#campuses" class="text-sm font-medium text-slate-700 hover:text-chuo-crimson transition-colors py-2 relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-chuo-crimson hover:after:w-full after:transition-all">キャンパス</a>
+                    <a href="#history" class="text-sm font-medium text-slate-700 hover:text-chuo-crimson transition-colors py-2 relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-chuo-crimson hover:after:w-full after:transition-all">歴史・特色</a>
+                </nav>
+
+                <!-- モバイル用ハンバーガーボタン -->
+                <button id="mobile-menu-btn" type="button" class="md:hidden p-2.5 rounded-lg text-chuo-navy hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-chuo-navy" aria-label="メニューを開く" aria-expanded="false">
+                    <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                    <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- モバイル用ドロップダウンメニュー -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 shadow-lg">
+            <div class="px-4 pt-2 pb-6 space-y-1">
+                <a href="#spirit" class="mobile-nav-link block px-4 py-3 rounded-lg text-base font-medium text-slate-800 hover:bg-slate-50 hover:text-chuo-crimson">建学の精神</a>
+                <a href="#faculties" class="mobile-nav-link block px-4 py-3 rounded-lg text-base font-medium text-slate-800 hover:bg-slate-50 hover:text-chuo-crimson">学部紹介</a>
+                <a href="#campuses" class="mobile-nav-link block px-4 py-3 rounded-lg text-base font-medium text-slate-800 hover:bg-slate-50 hover:text-chuo-crimson">キャンパス</a>
+                <a href="#history" class="mobile-nav-link block px-4 py-3 rounded-lg text-base font-medium text-slate-800 hover:bg-slate-50 hover:text-chuo-crimson">歴史・特色</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ==========================================
+             2. ヒーローセクション
+        =========================================== -->
+        <section class="relative pt-20 min-h-[88vh] flex items-center hero-pattern text-white overflow-hidden">
+            <!-- 装飾用の幾何学SVGライン -->
+            <div class="absolute inset-0 pointer-events-none opacity-20">
+                <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <pattern id="grid-pattern" width="60" height="60" patternUnits="userSpaceOnUse">
+                            <path d="M 60 0 L 0 0 0 60" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="0.75"/>
+                        </pattern>
+                    </defs>
+                    <rect width="100%" height="100%" fill="url(#grid-pattern)" />
+                </svg>
+            </div>
+            <!-- 装飾用の円弧 -->
+            <div class="absolute -right-32 -bottom-32 w-[500px] h-[500px] rounded-full border border-white/10 pointer-events-none"></div>
+            <div class="absolute -right-16 -bottom-16 w-[380px] h-[380px] rounded-full border border-chuo-crimson/30 pointer-events-none"></div>
+
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 w-full">
+                <div class="max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 mb-8">
+                        <span class="w-2 h-2 rounded-full bg-chuo-crimson"></span>
+                        <span class="text-xs sm:text-sm font-medium tracking-widest uppercase text-slate-200">Since 1885 — Hakumon Tradition</span>
+                    </div>
+
+                    <h1 class="font-serif-jp text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-tight mb-6">
+                        行動する知性。
+                    </h1>
+
+                    <p class="text-lg sm:text-xl lg:text-2xl font-light text-slate-200 tracking-wide mb-4 font-serif-jp">
+                        Knowledge into Action
+                    </p>
+                    <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mb-10">
+                        1885年創立、実地応用の精神を未来へ。<br class="hidden sm:inline">
+                        真理を探究する深い知性と、社会の課題を解決する実践力を兼ね備え、世界へ羽ばたく人材を育成します。
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="#faculties" class="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-lg bg-chuo-crimson hover:bg-chuo-crimsonHover text-white font-medium shadow-lg shadow-chuo-crimson/30 transition-all duration-300 hover:-translate-y-0.5">
+                            <span>学部を探す</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </a>
+                        <a href="#campuses" class="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-lg bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/30 text-white font-medium transition-all duration-300 hover:-translate-y-0.5">
+                            <span>キャンパスを見る</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             3. 建学の精神・概要セクション
+        =========================================== -->
+        <section id="spirit" class="py-20 lg:py-28 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- セクション見出し -->
+                <div class="fade-in-section text-center max-w-3xl mx-auto mb-16">
+                    <span class="text-xs font-bold tracking-[0.25em] text-chuo-crimson uppercase block mb-3">Founding Spirit</span>
+                    <h2 class="font-serif-jp text-3xl sm:text-4xl font-bold text-chuo-navy mb-6">建学の精神と「白門」の伝統</h2>
+                    <div class="w-16 h-1 bg-chuo-crimson mx-auto rounded-full"></div>
+                </div>
+
+                <!-- 建学の精神 メインブロック -->
+                <div class="fade-in-section bg-chuo-bgLight rounded-2xl p-8 sm:p-12 lg:p-16 border border-slate-200/80 mb-16 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-2 h-full bg-chuo-navy"></div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                        <div class="lg:col-span-5 text-center lg:text-left border-b lg:border-b-0 lg:border-r border-slate-200 pb-8 lg:pb-0 lg:pr-10">
+                            <p class="text-xs font-semibold tracking-widest text-slate-500 mb-3">建学の精神</p>
+                            <p class="font-serif-jp text-2xl sm:text-3xl lg:text-4xl font-bold text-chuo-navy leading-snug mb-3">
+                                實地應用ノ素ヲ養フ
+                            </p>
+                            <p class="text-sm sm:text-base font-medium text-chuo-crimson">
+                                （実地応用の素を養う）
+                            </p>
+                        </div>
+                        <div class="lg:col-span-7 space-y-4 text-slate-700 leading-relaxed text-sm sm:text-base">
+                            <p>
+                                中央大学は1885年（明治18年）、増島六一郎をはじめとする18名の若き法律家たちによって「英吉利法律学校」として創立されました。当時の設立趣意書に掲げられた「實地應用ノ素ヲ養フ」という理念は、単なる知識の習得にとどまらず、社会の実態に即して課題を解決する実践的な知性を育むことを意味しています。
+                            </p>
+                            <p>
+                                また、中央大学は古くから<strong class="text-chuo-navy font-semibold">「白門（はくもん）」</strong>の愛称で親しまれています。これは、かつて神田駿河台にあった校舎の白い門柱に由来し、自由と進取の気風、そして学問への誠実さを象徴する言葉として、現在も多くの学生や卒業生（白門会）の誇りとして受け継がれています。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ハイライトカード（4枚） -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- カード1 -->
+                    <div class="fade-in-section bg-white rounded-xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 rounded-lg bg-chuo-navy/5 text-chuo-navy flex items-center justify-center mb-5">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <p class="text-xs font-bold text-chuo-crimson tracking-wider mb-1">HISTORY</p>
+                        <h3 class="font-serif-jp text-lg font-bold text-chuo-navy mb-2">1885年創立</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">英吉利法律学校を前身とし、140年近い歴史の中で日本の近代化と発展を支えてきました。</p>
+                    </div>
+
+                    <!-- カード2 -->
+                    <div class="fade-in-section bg-white rounded-xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 rounded-lg bg-chuo-navy/5 text-chuo-navy flex items-center justify-center mb-5">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        </div>
+                        <p class="text-xs font-bold text-chuo-crimson tracking-wider mb-1">FACULTIES</p>
+                        <h3 class="font-serif-jp text-lg font-bold text-chuo-navy mb-2">8学部を擁する総合大学</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">法・経済・商・理工・文・総合政策・国際経営・国際情報の文理融合した多彩な学びを提供。</p>
+                    </div>
+
+                    <!-- カード3 -->
+                    <div class="fade-in-section bg-white rounded-xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 rounded-lg bg-chuo-navy/5 text-chuo-navy flex items-center justify-center mb-5">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                        </div>
+                        <p class="text-xs font-bold text-chuo-crimson tracking-wider mb-1">CAMPUSES</p>
+                        <h3 class="font-serif-jp text-lg font-bold text-chuo-navy mb-2">都心と多摩の多彩な拠点</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">緑豊かな多摩キャンパスと、茗荷谷・後楽園・市ヶ谷田町・駿河台の都心キャンパスを展開。</p>
+                    </div>
+
+                    <!-- カード4 -->
+                    <div class="fade-in-section bg-white rounded-xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 rounded-lg bg-chuo-navy/5 text-chuo-navy flex items-center justify-center mb-5">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+                        </div>
+                        <p class="text-xs font-bold text-chuo-crimson tracking-wider mb-1">ACHIEVEMENT</p>
+                        <h3 class="font-serif-jp text-lg font-bold text-chuo-navy mb-2">確かな実学と実績</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">法曹界・公認会計士・国家公務員・上場企業役員など、各界でトップクラスの輩出実績を誇ります。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             4. 学部紹介セクション（フィルター＆詳細モーダル）
+        =========================================== -->
+        <section id="faculties" class="py-20 lg:py-28 bg-chuo-bgLight border-y border-slate-200/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- セクション見出し -->
+                <div class="fade-in-section text-center max-w-3xl mx-auto mb-12">
+                    <span class="text-xs font-bold tracking-[0.25em] text-chuo-crimson uppercase block mb-3">Academics</span>
+                    <h2 class="font-serif-jp text-3xl sm:text-4xl font-bold text-chuo-navy mb-4">学部紹介</h2>
+                    <p class="text-slate-600 text-sm sm:text-base">
+                        それぞれの専門領域を深く探究し、社会とつながる8つの学部。<br class="hidden sm:inline">
+                        各カードをクリックすると、学びの特色や設置学科などの詳細をご覧いただけます。
+                    </p>
+                </div>
+
+                <!-- カテゴリフィルターボタン -->
+                <div class="fade-in-section flex flex-wrap justify-center gap-2 sm:gap-3 mb-12" role="group" aria-label="学部カテゴリフィルター">
+                    <button type="button" data-filter="all" class="filter-btn active px-5 py-2.5 rounded-full text-sm font-medium transition-all bg-chuo-navy text-white shadow-sm">
+                        すべて (8)
+                    </button>
+                    <button type="button" data-filter="law-econ-com" class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium transition-all bg-white text-slate-700 border border-slate-200 hover:border-chuo-navy hover:text-chuo-navy">
+                        法・経済・商
+                    </button>
+                    <button type="button" data-filter="lit-policy" class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium transition-all bg-white text-slate-700 border border-slate-200 hover:border-chuo-navy hover:text-chuo-navy">
+                        文・総合政策
+                    </button>
+                    <button type="button" data-filter="sci-eng" class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium transition-all bg-white text-slate-700 border border-slate-200 hover:border-chuo-navy hover:text-chuo-navy">
+                        理工
+                    </button>
+                    <button type="button" data-filter="global-info" class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium transition-all bg-white text-slate-700 border border-slate-200 hover:border-chuo-navy hover:text-chuo-navy">
+                        グローバル・情報
+                    </button>
+                </div>
+
+                <!-- 学部カードグリッド（JSで動的生成） -->
+                <div id="faculty-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- JavaScriptによって8学部のカードが挿入されます -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             5. キャンパスガイド（タブ切り替え）
+        =========================================== -->
+        <section id="campuses" class="py-20 lg:py-28 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- セクション見出し -->
+                <div class="fade-in-section text-center max-w-3xl mx-auto mb-12">
+                    <span class="text-xs font-bold tracking-[0.25em] text-chuo-crimson uppercase block mb-3">Campus Guide</span>
+                    <h2 class="font-serif-jp text-3xl sm:text-4xl font-bold text-chuo-navy mb-4">多彩なキャンパス</h2>
+                    <p class="text-slate-600 text-sm sm:text-base">
+                        広大な自然の中で知性を育む多摩と、最先端の都市機能が交差する都心の各拠点。
+                    </p>
+                </div>
+
+                <!-- キャンパスタブナビゲーション -->
+                <div class="fade-in-section flex overflow-x-auto no-scrollbar border-b border-slate-200 mb-10 gap-2 sm:justify-center" role="tablist" aria-label="キャンパス一覧">
+                    <button type="button" role="tab" data-campus="tama" aria-selected="true" class="campus-tab whitespace-nowrap px-5 py-3.5 text-sm sm:text-base font-bold border-b-2 border-chuo-crimson text-chuo-navy transition-colors">
+                        多摩キャンパス
+                    </button>
+                    <button type="button" role="tab" data-campus="myogadani" aria-selected="false" class="campus-tab whitespace-nowrap px-5 py-3.5 text-sm sm:text-base font-medium border-b-2 border-transparent text-slate-500 hover:text-chuo-navy transition-colors">
+                        茗荷谷キャンパス
+                    </button>
+                    <button type="button" role="tab" data-campus="korakuen" aria-selected="false" class="campus-tab whitespace-nowrap px-5 py-3.5 text-sm sm:text-base font-medium border-b-2 border-transparent text-slate-500 hover:text-chuo-navy transition-colors">
+                        後楽園キャンパス
+                    </button>
+                    <button type="button" role="tab" data-campus="ichigaya" aria-selected="false" class="campus-tab whitespace-nowrap px-5 py-3.5 text-sm sm:text-base font-medium border-b-2 border-transparent text-slate-500 hover:text-chuo-navy transition-colors">
+                        市ヶ谷田町キャンパス
+                    </button>
+                    <button type="button" role="tab" data-campus="surugadai" aria-selected="false" class="campus-tab whitespace-nowrap px-5 py-3.5 text-sm sm:text-base font-medium border-b-2 border-transparent text-slate-500 hover:text-chuo-navy transition-colors">
+                        駿河台キャンパス
+                    </button>
+                </div>
+
+                <!-- キャンパス詳細表示エリア -->
+                <div id="campus-display" class="fade-in-section bg-chuo-bgLight rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
+                    <!-- JavaScriptによって選択されたキャンパスの情報が表示されます -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             6. 歴史と特色セクション
+        =========================================== -->
+        <section id="history" class="py-20 lg:py-28 bg-chuo-navy text-white relative overflow-hidden">
+            <!-- 背景装飾 -->
+            <div class="absolute top-0 right-0 w-96 h-96 bg-chuo-crimson/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute bottom-0 left-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- セクション見出し -->
+                <div class="fade-in-section text-center max-w-3xl mx-auto mb-16">
+                    <span class="text-xs font-bold tracking-[0.25em] text-chuo-gold uppercase block mb-3">History & Strengths</span>
+                    <h2 class="font-serif-jp text-3xl sm:text-4xl font-bold text-white mb-4">歴史と中央大学の強み</h2>
+                    <p class="text-slate-300 text-sm sm:text-base">
+                        伝統に根ざした確かな実績と、時代の変化を先取りする先進的な取り組み。
+                    </p>
+                </div>
+
+                <!-- 年表（タイムライン） -->
+                <div class="fade-in-section max-w-4xl mx-auto mb-20">
+                    <h3 class="font-serif-jp text-xl font-bold text-white mb-8 flex items-center gap-3">
+                        <span class="w-8 h-0.5 bg-chuo-crimson"></span>
+                        沿革タイムライン
+                    </h3>
+                    <div class="relative border-l-2 border-white/20 pl-6 sm:pl-8 space-y-8 ml-3">
+                        <!-- 1885 -->
+                        <div class="relative">
+                            <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-chuo-crimson ring-4 ring-chuo-navy"></span>
+                            <span class="text-sm font-bold text-chuo-gold tracking-wider">1885年</span>
+                            <h4 class="font-serif-jp text-lg font-bold text-white mt-0.5">英吉利法律学校 創立</h4>
+                            <p class="text-sm text-slate-300 mt-1">東京・神田錦町に18名の法律家により設立。実地応用の教育をスタート。</p>
+                        </div>
+                        <!-- 1905 -->
+                        <div class="relative">
+                            <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-white/80 ring-4 ring-chuo-navy"></span>
+                            <span class="text-sm font-bold text-chuo-gold tracking-wider">1905年</span>
+                            <h4 class="font-serif-jp text-lg font-bold text-white mt-0.5">「中央大学」と改称</h4>
+                            <p class="text-sm text-slate-300 mt-1">経済学科を新設し、法学と経済学を擁する大学として新たな歩みを開始。</p>
+                        </div>
+                        <!-- 1978 -->
+                        <div class="relative">
+                            <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-white/80 ring-4 ring-chuo-navy"></span>
+                            <span class="text-sm font-bold text-chuo-gold tracking-wider">1978年</span>
+                            <h4 class="font-serif-jp text-lg font-bold text-white mt-0.5">多摩キャンパス開設</h4>
+                            <p class="text-sm text-slate-300 mt-1">東京都八王子市に広大な敷地と充実した研究・スポーツ施設を備えた新拠点を整備。</p>
+                        </div>
+                        <!-- 2019-2023 -->
+                        <div class="relative">
+                            <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-chuo-crimson ring-4 ring-chuo-navy"></span>
+                            <span class="text-sm font-bold text-chuo-gold tracking-wider">2019年 〜 2023年</span>
+                            <h4 class="font-serif-jp text-lg font-bold text-white mt-0.5">国際系2学部新設・都心キャンパス展開</h4>
+                            <p class="text-sm text-slate-300 mt-1">国際経営学部・国際情報学部（市ヶ谷田町）を新設。2023年には法学部の新拠点となる茗荷谷キャンパスおよび駿河台キャンパスを開設。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 中央大学の強みカード（3枚） -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- 強み1 -->
+                    <div class="fade-in-section bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-7 hover:bg-white/10 transition-colors">
+                        <div class="w-12 h-12 rounded-xl bg-chuo-crimson/20 text-chuo-crimson flex items-center justify-center mb-5 border border-chuo-crimson/30">
+                            <svg class="w-6 h-6 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        </div>
+                        <h3 class="font-serif-jp text-xl font-bold text-white mb-3">資格・キャリア支援</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            「法科の中央」を象徴する司法試験をはじめ、公認会計士・国家公務員試験において全国屈指の合格実績を誇ります。学内研究室（炎の塔など）による手厚いサポート体制が整っています。
+                        </p>
+                    </div>
+
+                    <!-- 強み2 -->
+                    <div class="fade-in-section bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-7 hover:bg-white/10 transition-colors">
+                        <div class="w-12 h-12 rounded-xl bg-chuo-crimson/20 text-chuo-crimson flex items-center justify-center mb-5 border border-chuo-crimson/30">
+                            <svg class="w-6 h-6 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <h3 class="font-serif-jp text-xl font-bold text-white mb-3">グローバル教育・留学</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            世界各国の協定校との交換留学や短期語学研修、海外インターンシップなど多彩なプログラムを展開。異文化理解と実践的な語学力を磨き、国際社会で活躍する力を養います。
+                        </p>
+                    </div>
+
+                    <!-- 強み3 -->
+                    <div class="fade-in-section bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-7 hover:bg-white/10 transition-colors">
+                        <div class="w-12 h-12 rounded-xl bg-chuo-crimson/20 text-chuo-crimson flex items-center justify-center mb-5 border border-chuo-crimson/30">
+                            <svg class="w-6 h-6 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                        </div>
+                        <h3 class="font-serif-jp text-xl font-bold text-white mb-3">盛んな課外活動・スポーツ</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            箱根駅伝で最多優勝記録を持つ陸上競技部や、数々のプロ選手を輩出する硬式野球部、水泳部などスポーツの強豪として知られます。文化系サークルも活発で豊かな学生生活を送れます。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==========================================
+         7. フッター
+    =========================================== -->
+    <footer class="bg-chuo-navyDark text-slate-400 py-14 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 pb-10 border-b border-white/10">
+                <!-- フッターロゴ -->
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 3L5 7.5V15.5C5 22.3 9.7 28.4 16 30C22.3 28.4 27 22.3 27 15.5V7.5L16 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M19.5 12.2C18.6 11.2 17.4 10.6 16 10.6C13.2 10.6 11 12.8 11 15.6C11 18.4 13.2 20.6 16 20.6C17.4 20.6 18.6 20 19.5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-serif-jp font-bold text-lg text-white block leading-tight">中央大学</span>
+                        <span class="text-[10px] tracking-[0.2em] uppercase text-slate-400">CHUO UNIVERSITY</span>
+                    </div>
+                </div>
+
+                <!-- サイト内リンク -->
+                <nav class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                    <a href="#spirit" class="hover:text-white transition-colors">建学の精神</a>
+                    <a href="#faculties" class="hover:text-white transition-colors">学部紹介</a>
+                    <a href="#campuses" class="hover:text-white transition-colors">キャンパス</a>
+                    <a href="#history" class="hover:text-white transition-colors">歴史・特色</a>
+                </nav>
+            </div>
+
+            <!-- 注記とコピーライト -->
+            <div class="pt-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs text-slate-500">
+                <p>※本ページは中央大学を紹介するために作成されたコンセプトページです。最新の入試・学部情報等は公式サイトをご確認ください。</p>
+                <p class="whitespace-nowrap">&copy; Chuo University Concept Page</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==========================================
+         学部詳細モーダル
+    =========================================== -->
+    <div id="faculty-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <!-- 背景オーバーレイ -->
+        <div id="modal-backdrop" class="modal-backdrop fixed inset-0 bg-chuo-navyDark/70 backdrop-blur-sm opacity-0"></div>
+
+        <!-- モーダル本体 -->
+        <div id="modal-content" class="modal-content relative z-10 bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl transform scale-95 opacity-0">
+            <!-- ヘッダー帯 -->
+            <div class="bg-chuo-navy text-white p-6 sm:p-8 relative">
+                <button id="modal-close-btn" type="button" class="absolute top-5 right-5 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors focus:outline-none" aria-label="閉じる">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+                <span id="modal-en" class="text-xs font-bold tracking-[0.2em] uppercase text-chuo-gold block mb-1"></span>
+                <h3 id="modal-title" class="font-serif-jp text-2xl sm:text-3xl font-bold"></h3>
+                <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-medium">
+                    <svg class="w-3.5 h-3.5 text-rose-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+                    <span id="modal-campus"></span>
+                </div>
+            </div>
+
+            <!-- ボディ -->
+            <div class="p-6 sm:p-8 space-y-6">
+                <div>
+                    <h4 class="text-xs font-bold tracking-wider text-chuo-crimson uppercase mb-2">学びの特色</h4>
+                    <p id="modal-desc" class="text-slate-700 text-sm sm:text-base leading-relaxed"></p>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold tracking-wider text-chuo-crimson uppercase mb-2.5">主な学科・専攻</h4>
+                    <div id="modal-departments" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <div class="bg-chuo-bgLight rounded-xl p-4 border border-slate-200">
+                    <h4 class="text-xs font-bold tracking-wider text-chuo-navy uppercase mb-1.5">めざせる進路・キャリア</h4>
+                    <p id="modal-career" class="text-sm text-slate-600 leading-relaxed"></p>
+                </div>
+
+                <div class="pt-2 flex justify-end">
+                    <button id="modal-close-footer-btn" type="button" class="px-6 py-2.5 rounded-lg bg-chuo-navy hover:bg-chuo-navyLight text-white text-sm font-medium transition-colors">
+                        閉じる
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         JavaScript（インタラクション・データ管理）
+    =========================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            /* -----------------------------------------
+               1. 学部データとレンダリング・フィルタリング
+            ----------------------------------------- */
+            const facultiesData = [
+                {
+                    id: 'law',
+                    name: '法学部',
+                    en: 'Faculty of Law',
+                    category: 'law-econ-com',
+                    campus: '茗荷谷キャンパス',
+                    shortDesc: '法律学科・国際企業関係法学科・政治学科。法曹界や公務員、企業法務を牽引。',
+                    fullDesc: '「法科の中央」の伝統を受け継ぎ、2023年より都心・茗荷谷キャンパスを拠点に新たなステージへ。少人数制ゼミや実践的な法学教育を通じ、リーガルマインドと高度な問題解決能力を備えた人材を育成します。',
+                    departments: ['法律学科', '国際企業関係法学科', '政治学科'],
+                    career: '裁判官・検察官・弁護士（法曹界）、国家・地方公務員、グローバル企業の法務・企画部門、金融機関、マスコミなど'
+                },
+                {
+                    id: 'economics',
+                    name: '経済学部',
+                    en: 'Faculty of Economics',
+                    category: 'law-econ-com',
+                    campus: '多摩キャンパス',
+                    shortDesc: '現代社会の経済課題を理論と実証の両面から探究。',
+                    fullDesc: '経済理論・政策・国際経済・公共経済など幅広い領域をカバー。データサイエンスや計量分析の手法も取り入れ、複雑化する現代経済のメカニズムを読み解き、持続可能な社会を構想する力を養います。',
+                    departments: ['経済学科', '経済情報システム学科', '国際経済学科', '公共・環境経済学科'],
+                    career: '金融・保険業、総合商社、メーカー、シンクタンク、IT企業、公務員、大学院進学など'
+                },
+                {
+                    id: 'commerce',
+                    name: '商学部',
+                    en: 'Faculty of Commerce',
+                    category: 'law-econ-com',
+                    campus: '多摩キャンパス',
+                    shortDesc: '会計・経営・金融・マーケティングなど実学に根ざしたビジネス教育。',
+                    fullDesc: '「実学の中央」を体現するビジネス教育の拠点。公認会計士をはじめとする高度な資格取得支援に定評があるほか、企業との連携プロジェクトを通じて実践的なマネジメント能力を磨きます。',
+                    departments: ['経営学科', '会計学科', '商業・貿易学科', '金融学科'],
+                    career: '公認会計士・税理士、監査法人、コンサルティングファーム、金融機関、流通・メーカーの経営企画・マーケティング部門など'
+                },
+                {
+                    id: 'sci-eng',
+                    name: '理工学部',
+                    en: 'Faculty of Science and Engineering',
+                    category: 'sci-eng',
+                    campus: '後楽園キャンパス',
+                    shortDesc: '都心のキャンパスで最先端の科学技術と研究に取り組む。',
+                    fullDesc: '文京区・後楽園の都心キャンパスに位置し、企業や研究機関との産学連携が活発。数学・物理・都市環境・精密機械・電気電子・応用化学・ビジネスデータサイエンス・情報工学・生命科学・人間総合理工の10学科を擁します。',
+                    departments: ['数学科', '物理学科', '都市環境学科', '精密機械工学科', '電気電子情報通信工学科', '応用化学科', 'ビジネスデータサイエンス学科', '情報工学科', '生命科学科', '人間総合理工学科'],
+                    career: '大手メーカー研究開発職、IT・通信エンジニア、建設・インフラ、製薬・化学、大学院進学など'
+                },
+                {
+                    id: 'letters',
+                    name: '文学部',
+                    en: 'Faculty of Letters',
+                    category: 'lit-policy',
+                    campus: '多摩キャンパス',
+                    shortDesc: '多彩な専攻で人間の文化・歴史・思想・心理を深く学ぶ。',
+                    fullDesc: '人文社会科学科のもと、文学・言語・歴史・哲学・社会学・心理学・教育学など13の専攻を設置。複眼的な視点と深い教養、そして自らの言葉で論理的に表現する力を培います。',
+                    departments: ['国文学専攻', '英語文学文化専攻', '日本史学専攻', '西洋史学専攻', '哲学専攻', '社会学専攻', '心理学専攻', '教育学専攻 ほか計13専攻'],
+                    career: '教育機関（教員）、出版・マスコミ・広告、公務員、一般企業の人事・企画・広報、学芸員・心理職など'
+                },
+                {
+                    id: 'policy',
+                    name: '総合政策学部',
+                    en: 'Faculty of Policy Studies',
+                    category: 'lit-policy',
+                    campus: '多摩キャンパス',
+                    shortDesc: '政策科学と国際文化の視点から現代社会の課題を解決。',
+                    fullDesc: '既存の学問領域にとらわれず、法学・政治学・経済学・文化人類学・メディア論などを横断的に学習。地球規模の課題から地域の問題まで、具体的な政策提言ができる実践力を養います。',
+                    departments: ['政策科学科', '国際政策文化学科'],
+                    career: '国際機関・NGO、国家・地方公務員、マスコミ・広告、グローバル企業、シンクタンクなど'
+                },
+                {
+                    id: 'global-mgmt',
+                    name: '国際経営学部',
+                    en: 'Faculty of Global Management',
+                    category: 'global-info',
+                    campus: '多摩キャンパス',
+                    shortDesc: '多言語・グローバルな視点で国際ビジネスを学ぶ。',
+                    fullDesc: '「グローバル・ビジネス」を英語をはじめとする外国語で学ぶ先進的なカリキュラム。海外留学や多文化共修の環境を通じ、国際舞台でリーダーシップを発揮できるビジネスパーソンを育成します。',
+                    departments: ['国際経営学科'],
+                    career: '外資系企業、総合商社、グローバルメーカー、国際金融、航空・観光業、海外起業など'
+                },
+                {
+                    id: 'global-info',
+                    name: '国際情報学部',
+                    en: 'Faculty of Global Informatics',
+                    category: 'global-info',
+                    campus: '市ヶ谷田町キャンパス',
+                    shortDesc: '「情報の仕組み」と「情報の法学」を融合した新しい学び。',
+                    fullDesc: 'AI・データサイエンスなどの「情報の仕組み（技術）」と、プライバシー・知的財産・サイバー法などの「情報の法学」を両輪として学ぶ文理融合学部。デジタル社会を牽引する新たな専門家を育てます。',
+                    departments: ['国際情報学科'],
+                    career: 'IT・デジタルコンサルティング、情報通信企業、企業のDX推進・法務部門、官公庁（デジタル政策）など'
+                }
+            ];
+
+            const facultyGrid = document.getElementById('faculty-grid');
+            const filterBtns = document.querySelectorAll('.filter-btn');
+
+            function renderFaculties(filter = 'all') {
+                facultyGrid.innerHTML = '';
+                const filtered = filter === 'all'
+                    ? facultiesData
+                    : facultiesData.filter(f => f.category === filter);
+
+                filtered.forEach(faculty => {
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = 'faculty-card text-left bg-white rounded-xl p-6 border border-slate-200 flex flex-col justify-between h-full focus:outline-none focus:ring-2 focus:ring-chuo-crimson';
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="text-[11px] font-bold tracking-wider uppercase text-chuo-crimson">${faculty.en}</span>
+                            </div>
+                            <h3 class="font-serif-jp text-xl font-bold text-chuo-navy mb-2">${faculty.name}</h3>
+                            <p class="text-xs font-medium text-slate-500 flex items-center gap-1 mb-4">
+                                <svg class="w-3.5 h-3.5 text-chuo-navy/60 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+                                ${faculty.campus}
+                            </p>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-6">${faculty.shortDesc}</p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-chuo-navy">
+                            <span>詳細を見る</span>
+                            <svg class="w-4 h-4 text-chuo-crimson" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </div>
+                    `;
+                    card.addEventListener('click', () => openModal(faculty));
+                    facultyGrid.appendChild(card);
+                });
+            }
+
+            // フィルターボタンのイベント
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => {
+                        b.classList.remove('bg-chuo-navy', 'text-white', 'shadow-sm');
+                        b.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+                    });
+                    btn.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+                    btn.classList.add('bg-chuo-navy', 'text-white', 'shadow-sm');
+                    renderFaculties(btn.dataset.filter);
+                });
+            });
+
+            renderFaculties('all');
+
+            /* -----------------------------------------
+               2. 学部詳細モーダル制御
+            ----------------------------------------- */
+            const modal = document.getElementById('faculty-modal');
+            const modalBackdrop = document.getElementById('modal-backdrop');
+            const modalContent = document.getElementById('modal-content');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
+            const modalCloseFooterBtn = document.getElementById('modal-close-footer-btn');
+
+            function openModal(faculty) {
+                document.getElementById('modal-en').textContent = faculty.en;
+                document.getElementById('modal-title').textContent = faculty.name;
+                document.getElementById('modal-campus').textContent = faculty.campus;
+                document.getElementById('modal-desc').textContent = faculty.fullDesc;
+                document.getElementById('modal-career').textContent = faculty.career;
+
+                const deptContainer = document.getElementById('modal-departments');
+                deptContainer.innerHTML = '';
+                faculty.departments.forEach(dept => {
+                    const tag = document.createElement('span');
+                    tag.className = 'px-3 py-1 rounded-md bg-chuo-navy/5 text-chuo-navy text-xs font-medium border border-chuo-navy/10';
+                    tag.textContent = dept;
+                    deptContainer.appendChild(tag);
+                });
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+
+                requestAnimationFrame(() => {
+                    modalBackdrop.classList.remove('opacity-0');
+                    modalContent.classList.remove('scale-95', 'opacity-0');
+                    modalContent.classList.add('scale-100', 'opacity-100');
+                });
+            }
+
+            function closeModal() {
+                modalBackdrop.classList.add('opacity-0');
+                modalContent.classList.remove('scale-100', 'opacity-100');
+                modalContent.classList.add('scale-95', 'opacity-0');
+
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    document.body.style.overflow = '';
+                }, 250);
+            }
+
+            modalCloseBtn.addEventListener('click', closeModal);
+            modalCloseFooterBtn.addEventListener('click', closeModal);
+            modalBackdrop.addEventListener('click', closeModal);
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                    closeModal();
+                }
+            });
+
+            /* -----------------------------------------
+               3. キャンパスガイド（タブ切り替え）
+            ----------------------------------------- */
+            const campusesData = {
+                tama: {
+                    name: '多摩キャンパス',
+                    en: 'TAMA CAMPUS',
+                    area: '東京都八王子市東中野',
+                    faculties: '経済学部・商学部・文学部・総合政策学部・国際経営学部',
+                    access: '多摩モノレール「中央大学・明星大学駅」直結 / 京王動物園線「多摩動物公園駅」から徒歩約10分',
+                    desc: '東京ドーム約11個分の緑豊かな広大な敷地に、約220万冊の蔵書を誇る中央図書館、国際寮、充実したスポーツ施設や学生食堂「ヒルトップ」などを備えた総合キャンパスです。文系5学部の学生が集い、活気あふれるキャンパスライフが展開されています。',
+                    accentColor: 'from-emerald-900 to-chuo-navy',
+                    badge: '緑豊かな総合キャンパス'
+                },
+                myogadani: {
+                    name: '茗荷谷キャンパス',
+                    en: 'MYOGADANI CAMPUS',
+                    area: '東京都文京区大塚',
+                    faculties: '法学部・大学院法学研究科',
+                    access: '東京メトロ丸ノ内線「茗荷谷駅」から徒歩約1分',
+                    desc: '2023年4月に開設された、法学部の新たな拠点となる都心キャンパス。文教地区・文京区の落ち着いた環境と駅徒歩1分の抜群のアクセスを兼ね備え、最新の模擬法廷やラーニングコモンズを備えています。',
+                    accentColor: 'from-chuo-crimson to-chuo-navy',
+                    badge: '2023年開設・法学部の新拠点'
+                },
+                korakuen: {
+                    name: '後楽園キャンパス',
+                    en: 'KORAKUEN CAMPUS',
+                    area: '東京都文京区春日',
+                    faculties: '理工学部・大学院理工学研究科',
+                    access: '東京メトロ丸ノ内線・南北線「後楽園駅」から徒歩約5分 / 都営三田線・大江戸線「春日駅」から徒歩約6分',
+                    desc: '都心の中心に位置する理工学部の拠点。複数路線が利用可能な利便性を活かし、国内外の企業や研究機関との産学連携・共同研究が活発に行われています。最先端の実験設備と研究環境が整っています。',
+                    accentColor: 'from-blue-900 to-chuo-navy',
+                    badge: '都心の理工学研究拠点'
+                },
+                ichigaya: {
+                    name: '市ヶ谷田町キャンパス',
+                    en: 'ICHIGAYA TAMACHI CAMPUS',
+                    area: '東京都新宿区市谷田町',
+                    faculties: '国際情報学部',
+                    access: '東京メトロ有楽町線・南北線「市ケ谷駅」6番出口正面（駅直結） / JR中央・総武線「市ケ谷駅」徒歩約5分',
+                    desc: '「情報の仕組み」と「情報の法学」を学ぶ国際情報学部の専用キャンパス。駅直結の都市型スマートキャンパスとして、データサイエンス演習室や開放的なコミュニケーションスペースを備えています。',
+                    accentColor: 'from-indigo-900 to-chuo-navy',
+                    badge: '駅直結の都市型キャンパス'
+                },
+                surugadai: {
+                    name: '駿河台キャンパス',
+                    en: 'SURUGADAI CAMPUS',
+                    area: '東京都千代田区神田駿河台',
+                    faculties: '法科大学院（ロースクール）・戦略経営研究科（ビジネススクール）',
+                    access: 'JR中央・総武線「御茶ノ水駅」徒歩約3分 / 東京メトロ千代田線「新御茶ノ水駅」徒歩約3分',
+                    desc: '中央大学発祥の地・神田駿河台に誕生した専門職大学院の拠点。法曹界やビジネス界の第一線で活躍する高度専門職業人を育成するため、社会人学生にも通いやすい都心一等地に洗練された学び舎を構えています。',
+                    accentColor: 'from-slate-800 to-chuo-navy',
+                    badge: '専門職大学院の都心拠点'
+                }
+            };
+
+            const campusDisplay = document.getElementById('campus-display');
+            const campusTabs = document.querySelectorAll('.campus-tab');
+
+            function renderCampus(key) {
+                const c = campusesData[key];
+                campusDisplay.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-12">
+                        <!-- 左側ビジュアルカード -->
+                        <div class="lg:col-span-5 bg-gradient-to-br ${c.accentColor} p-8 sm:p-10 text-white flex flex-col justify-between min-h-[260px] relative overflow-hidden">
+                            <div class="absolute -right-10 -bottom-10 w-48 h-48 rounded-full border border-white/15 pointer-events-none"></div>
+                            <div class="relative z-10">
+                                <span class="inline-block px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium mb-4">${c.badge}</span>
+                                <p class="text-xs font-bold tracking-[0.2em] text-white/70 uppercase">${c.en}</p>
+                                <h3 class="font-serif-jp text-2xl sm:text-3xl font-bold mt-1">${c.name}</h3>
+                            </div>
+                            <div class="relative z-10 mt-8 pt-4 border-t border-white/20 flex items-center gap-2 text-sm text-white/90">
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                <span>${c.area}</span>
+                            </div>
+                        </div>
+
+                        <!-- 右側詳細情報 -->
+                        <div class="lg:col-span-7 p-8 sm:p-10 bg-white flex flex-col justify-center space-y-6">
+                            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                                ${c.desc}
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+                                <div class="bg-chuo-bgLight p-4 rounded-xl border border-slate-200/60">
+                                    <p class="text-xs font-bold text-chuo-crimson uppercase tracking-wider mb-1">主な設置学部・研究科</p>
+                                    <p class="text-sm font-medium text-chuo-navy leading-snug">${c.faculties}</p>
+                                </div>
+                                <div class="bg-chuo-bgLight p-4 rounded-xl border border-slate-200/60">
+                                    <p class="text-xs font-bold text-chuo-crimson uppercase tracking-wider mb-1">アクセス概要</p>
+                                    <p class="text-sm text-slate-700 leading-snug">${c.access}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            campusTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    campusTabs.forEach(t => {
+                        t.setAttribute('aria-selected', 'false');
+                        t.classList.remove('border-chuo-crimson', 'text-chuo-navy', 'font-bold');
+                        t.classList.add('border-transparent', 'text-slate-500', 'font-medium');
+                    });
+                    tab.setAttribute('aria-selected', 'true');
+                    tab.classList.remove('border-transparent', 'text-slate-500', 'font-medium');
+                    tab.classList.add('border-chuo-crimson', 'text-chuo-navy', 'font-bold');
+                    renderCampus(tab.dataset.campus);
+                });
+            });
+
+            renderCampus('tama');
+
+            /* -----------------------------------------
+               4. モバイルメニュー制御
+            ----------------------------------------- */
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const menuIconOpen = document.getElementById('menu-icon-open');
+            const menuIconClose = document.getElementById('menu-icon-close');
+            const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+            function toggleMobileMenu() {
+                const isHidden = mobileMenu.classList.toggle('hidden');
+                mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+                menuIconOpen.classList.toggle('hidden', !isHidden);
+                menuIconClose.classList.toggle('hidden', isHidden);
+            }
+
+            mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+            mobileNavLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        toggleMobileMenu();
+                    }
+                });
+            });
+
+            /* -----------------------------------------
+               5. スクロールフェードイン（IntersectionObserver）
+            ----------------------------------------- */
+            const fadeSections = document.querySelectorAll('.fade-in-section');
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries, obs) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+                fadeSections.forEach(el => observer.observe(el));
+            } else {
+                fadeSections.forEach(el => el.classList.add('is-visible'));
+            }
+        });
+    </script>
+</body>
+</html>
